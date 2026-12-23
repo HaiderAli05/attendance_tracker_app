@@ -31,15 +31,6 @@ class Settings(BaseSettings):
     enable_docs: bool = False
     log_level: str = "INFO"
 
-    # Used only by your OLD router. Delete after step 14.
-    ALLOWED_SERIALS: str | set[str] = set()
-
-    @field_validator("ALLOWED_SERIALS", mode="before")
-    @classmethod
-    def parse_serials(cls, value: str | set[str]) -> set[str]:
-        if isinstance(value, str):
-            return {sn.strip() for sn in value.split(",") if sn.strip()}
-        return value
 
     @field_validator("device_allowed_networks")
     @classmethod

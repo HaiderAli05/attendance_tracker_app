@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from contextlib import asynccontextmanager
 
 from src.app.core.config import settings
 from src.app.core.database import engine
@@ -12,7 +11,8 @@ from src.app.core.security import require_admin
 from src.app.core.errors import register_error_handlers
 from src.app.core.middleware import BodyLimit, RateLimit, SecurityHeaders
 from src.app.modules.attendance.routers import router as attendance_router
-from src.app.modules.devices.adms_routers import router as adms_router
+from src.app.modules.devices.routers import router as devices_router
+from src.app.modules.iclock.routers import router as iclock_router
 
 
 @asynccontextmanager
@@ -66,8 +66,9 @@ def create_app() -> FastAPI:
     
     api_router = APIRouter(prefix=prefix)
     api_router.include_router(attendance_router, dependencies=[Depends(require_admin)])
+    api_router.include_router(devices_router)
 
-    app.include_router(adms_router)  # OLD device router, replaced at step 14
+    app.include_router(iclock_router)  # no /api/v1 prefix: the device expects /iclock
     app.include_router(api_router)
     return app
 

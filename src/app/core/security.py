@@ -1,6 +1,7 @@
 import hmac
 import re
 from ipaddress import ip_address, ip_network
+from typing import Annotated
 
 from fastapi import Header, Request
 
@@ -15,9 +16,9 @@ def clean_text(value: str, max_length: int) -> str:
     return _UNSAFE.sub("", value).strip()[:max_length]
 
 
-def require_admin(x_api_key: str = Header(default="")) -> None:
+def require_admin(x_api_key: Annotated[str, Header()] = "") -> None:
     """Temporary guard. Replace with JWT + RBAC when the identity module arrives."""
-    if not hmac.compare_digest(x_api_key.encode(), get_settings().admin_api_key.encode()):
+    if not hmac.compare_digest(x_api_key.encode(), str(get_settings().admin_api_key).encode()):
         raise UnauthorizedError()
 
 

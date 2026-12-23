@@ -1,0 +1,5 @@
+[TYPECHECK]
+# Alembic and SQLAlchemy create these members at runtime
+generated-members=context.*,op.*,func.*
+[MESSAGES CONTROL]
+disable=not-callable
