@@ -1,6 +1,6 @@
 import logging
 import uuid
-
+from sqlalchemy.exc import InterfaceError, OperationalError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -48,7 +48,6 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError):
-        # Never echo the submitted value back (reflected XSS / data leak).
         details = [{"field": ".".join(map(str, e["loc"])), "problem": e["type"]}
                    for e in exc.errors()]
         return _reply(request, 422, "validation_error", "Invalid input", details)
@@ -56,5 +55,13 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception):
         logger.exception("Unhandled error on %s", request.url.path)
-        # A non-200 makes the terminal keep its data and retry later.
         return _reply(request, 500, "internal_error", "Something went wrong")
+
+    # New: no decorator here, the loop registers it
+    async def database_down(request: Request, exc: Exception):
+        logger.error("Database unavailable on %s (%s). Is Docker running?",
+                     request.url.path, type(exc).__name__)
+        return _reply(request, 503, "service_unavailable", "Service temporarily unavailable")
+
+    for error in (ConnectionError, TimeoutError, InterfaceError, OperationalError):
+        app.add_exception_handler(error, database_down)

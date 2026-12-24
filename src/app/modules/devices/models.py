@@ -18,6 +18,8 @@ class Device(Base):
     op_stamp: Mapped[str] = mapped_column(String(32), default="0")
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    direction: Mapped[str] = mapped_column(String(4), default="auto", server_default="auto")
+    ip_address: Mapped[str | None] = mapped_column(String(45))
 
 
 class DeviceCommand(Base):

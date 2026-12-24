@@ -17,6 +17,7 @@ class Punch(Base):
     status: Mapped[int] = mapped_column(SmallInteger)
     verify_mode: Mapped[int] = mapped_column(SmallInteger)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    direction: Mapped[str | None] = mapped_column(String(4))
 
 
 class RejectedLine(Base):
